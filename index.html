@@ -79,13 +79,14 @@
         <section id="merge-pdf" class="tool-section">
             <h2>Gabung (Merge) PDF</h2>
             <div class="drop-zone" data-accept="application/pdf" data-multiple="true">
-                <p>Seret & lepas beberapa PDF di sini atau klik untuk pilih (urutan sesuai pilihan)</p>
+                <p>Seret & lepas beberapa PDF di sini atau klik untuk pilih</p>
                 <input type="file" accept="application/pdf" multiple hidden>
             </div>
             <div class="file-info"></div>
             <div class="options">
-                <p class="hint">File akan digabung sesuai urutan yang dipilih. Anda bisa re-order dengan memilih ulang jika perlu.</p>
+                <p class="hint">Atur urutan file dengan drag & drop pada daftar di bawah (urutan atas = halaman pertama).</p>
             </div>
+            <div id="merge-file-list" class="file-list"></div>
             <button class="process-btn">Gabung PDF</button>
             <div class="progress"></div>
             <div class="result"></div>

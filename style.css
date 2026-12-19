@@ -148,6 +148,32 @@ footer {
     font-size: 0.85rem;
 }
 
+.file-list {
+    margin: 1rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.file-item {
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: grab;
+    user-select: none;
+}
+
+.file-item:active { cursor: grabbing; }
+.file-item.dragging { opacity: 0.5; }
+
+.file-item .name { font-weight: 500; }
+.file-item .size { color: var(--muted); font-size: 0.85rem; margin-left: 0.5rem; }
+.file-item .remove { color: var(--danger); cursor: pointer; font-weight: bold; padding: 0 0.5rem; }
+
 @media (max-width: 600px) {
     .tabs { flex-direction: column; }
     .tab { width: 100%; }
