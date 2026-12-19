@@ -164,30 +164,106 @@ async function imageToPdf() {
     } catch (err) { console.error(err); setProgress(section, 'Error: ' + err.message); } finally { btn.disabled = false; }
 }
 
+// ==================== Merge PDF ====================
+let mergeFiles = [];
+
+function renderMergeList() {
+    const list = document.getElementById('merge-file-list');
+    if (!list) return;
+    list.innerHTML = '';
+    mergeFiles.forEach((file, index) => {
+        const item = document.createElement('div');
+        item.className = 'file-item';
+        item.draggable = true;
+        item.dataset.index = index;
+        item.innerHTML = `
+            <div>
+                <span class="name">${escapeHtml(file.name)}</span>
+                <span class="size">${formatSize(file.size)}</span>
+            </div>
+            <span class="remove" title="Hapus">✕</span>
+        `;
+        item.querySelector('.remove').addEventListener('click', (e) => {
+            e.stopPropagation();
+            mergeFiles.splice(index, 1);
+            renderMergeList();
+        });
+
+        item.addEventListener('dragstart', (e) => {
+            e.dataTransfer.setData('text/plain', index);
+            item.classList.add('dragging');
+        });
+        item.addEventListener('dragend', () => item.classList.remove('dragging'));
+        item.addEventListener('dragover', (e) => e.preventDefault());
+        item.addEventListener('drop', (e) => {
+            e.preventDefault();
+            const from = parseInt(e.dataTransfer.getData('text/plain'));
+            const to = parseInt(item.dataset.index);
+            if (from !== to) {
+                const [moved] = mergeFiles.splice(from, 1);
+                mergeFiles.splice(to, 0, moved);
+                renderMergeList();
+            }
+        });
+
+        list.appendChild(item);
+    });
+}
+
+const originalSetupDropZone = setupDropZone;
+setupDropZone = function(zone) {
+    originalSetupDropZone(zone);
+    const section = zone.closest('.tool-section');
+    if (section && section.id === 'merge-pdf') {
+        const input = zone.querySelector('input[type="file"]');
+        input.addEventListener('change', () => {
+            mergeFiles = Array.from(input.files);
+            renderMergeList();
+        });
+        zone.addEventListener('drop', () => {
+            setTimeout(() => {
+                mergeFiles = Array.from(input.files);
+                renderMergeList();
+            }, 50);
+        });
+    }
+};
+
 async function mergePdfs() {
     const section = getSection('merge-pdf');
-    const input = section.querySelector('input[type="file"]');
-    const files = Array.from(input.files);
-    if (files.length < 2) return alert('Pilih minimal 2 file PDF');
+    if (mergeFiles.length < 2) return alert('Pilih minimal 2 file PDF dan atur urutannya');
+
     const btn = section.querySelector('.process-btn');
     btn.disabled = true;
     setProgress(section, 'Menggabungkan PDF...');
     setResult(section, '');
+
     try {
         const merged = await PDFLib.PDFDocument.create();
-        for (let i = 0; i < files.length; i++) {
-            setProgress(section, `Memproses ${files[i].name} (${i + 1}/${files.length})...`);
-            const bytes = await files[i].arrayBuffer();
+
+        for (let i = 0; i < mergeFiles.length; i++) {
+            setProgress(section, `Memproses ${mergeFiles[i].name} (${i + 1}/${mergeFiles.length})...`);
+            const bytes = await mergeFiles[i].arrayBuffer();
             const pdf = await PDFLib.PDFDocument.load(bytes);
             const pages = await merged.copyPages(pdf, pdf.getPageIndices());
             pages.forEach(page => merged.addPage(page));
         }
+
         const pdfBytes = await merged.save();
         const blob = new Blob([pdfBytes], { type: 'application/pdf' });
         const url = URL.createObjectURL(blob);
-        setResult(section, `<a href="${url}" download="merged.pdf">Unduh PDF Gabungan (${formatSize(blob.size)})</a><div class="size-info">${files.length} file digabung</div>`);
+
+        setResult(section, `
+            <a href="${url}" download="merged.pdf">Unduh PDF Gabungan (${formatSize(blob.size)})</a>
+            <div class="size-info">${mergeFiles.length} file digabung sesuai urutan</div>
+        `);
         setProgress(section, 'Selesai!');
-    } catch (err) { console.error(err); setProgress(section, 'Error: ' + err.message); } finally { btn.disabled = false; }
+    } catch (err) {
+        console.error(err);
+        setProgress(section, 'Error: ' + err.message);
+    } finally {
+        btn.disabled = false;
+    }
 }
 
 async function compressPdf() {
