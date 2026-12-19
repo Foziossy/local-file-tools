@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local File Tools - Kompres & Konversi PDF/JPG</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📄</text></svg>">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛠️ Local File Tools</h1>
+            <p class="subtitle">Kompres JPG, Konversi PDF ↔ JPG, Merge & Kompres PDF — Semua berjalan lokal di browser Anda. Tidak ada file yang diunggah ke server.</p>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab active" data-tab="compress-image">Kompres Gambar</button>
+            <button class="tab" data-tab="pdf-to-jpg">PDF ke JPG</button>
+            <button class="tab" data-tab="image-to-pdf">Gambar ke PDF</button>
+            <button class="tab" data-tab="merge-pdf">Gabung PDF</button>
+            <button class="tab" data-tab="compress-pdf">Kompres PDF</button>
+        </nav>
+
+        <!-- Kompres Gambar -->
+        <section id="compress-image" class="tool-section active">
+            <h2>Kompres Gambar (JPG/PNG/WebP)</h2>
+            <div class="drop-zone" data-accept="image/*" data-multiple="false">
+                <p>Seret & lepas gambar di sini atau klik untuk pilih</p>
+                <input type="file" accept="image/*" hidden>
+            </div>
+            <div class="file-info"></div>
+            <div class="options">
+                <label>Ukuran maksimal (MB): <input type="number" class="max-size" value="0.5" min="0.05" step="0.05"></label>
+                <label>Kualitas (0.1 - 1): <input type="range" class="quality" min="0.1" max="1" step="0.05" value="0.8"> <span class="quality-val">0.8</span></label>
+                <label>Max lebar/tinggi (px): <input type="number" class="max-dim" value="1920" min="100"></label>
+            </div>
+            <button class="process-btn">Kompres Sekarang</button>
+            <div class="progress"></div>
+            <div class="result"></div>
+        </section>
+
+        <!-- PDF ke JPG -->
+        <section id="pdf-to-jpg" class="tool-section">
+            <h2>PDF ke JPG</h2>
+            <div class="drop-zone" data-accept="application/pdf" data-multiple="false">
+                <p>Seret & lepas PDF di sini atau klik untuk pilih</p>
+                <input type="file" accept="application/pdf" hidden>
+            </div>
+            <div class="file-info"></div>
+            <div class="options">
+                <label>Kualitas JPG (0.1 - 1): <input type="range" class="quality" min="0.1" max="1" step="0.05" value="0.85"> <span class="quality-val">0.85</span></label>
+                <label>Skala resolusi (1 = normal, 2 = lebih tajam): <input type="number" class="scale" value="1.5" min="0.5" max="3" step="0.1"></label>
+                <label><input type="checkbox" class="as-zip" checked> Unduh sebagai ZIP</label>
+            </div>
+            <button class="process-btn">Konversi ke JPG</button>
+            <div class="progress"></div>
+            <div class="result"></div>
+        </section>
+
+        <!-- Gambar ke PDF -->
+        <section id="image-to-pdf" class="tool-section">
+            <h2>Gambar ke PDF</h2>
+            <div class="drop-zone" data-accept="image/*" data-multiple="true">
+                <p>Seret & lepas beberapa gambar di sini atau klik untuk pilih (bisa multi)</p>
+                <input type="file" accept="image/*" multiple hidden>
+            </div>
+            <div class="file-info"></div>
+            <div class="options">
+                <label>Kualitas (jika dikompres): <input type="range" class="quality" min="0.3" max="1" step="0.05" value="0.9"> <span class="quality-val">0.9</span></label>
+                <label><input type="checkbox" class="compress-first"> Kompres dulu sebelum masuk PDF</label>
+            </div>
+            <button class="process-btn">Buat PDF</button>
+            <div class="progress"></div>
+            <div class="result"></div>
+        </section>
+
+        <!-- Merge PDF -->
+        <section id="merge-pdf" class="tool-section">
+            <h2>Gabung (Merge) PDF</h2>
+            <div class="drop-zone" data-accept="application/pdf" data-multiple="true">
+                <p>Seret & lepas beberapa PDF di sini atau klik untuk pilih (urutan sesuai pilihan)</p>
+                <input type="file" accept="application/pdf" multiple hidden>
+            </div>
+            <div class="file-info"></div>
+            <div class="options">
+                <p class="hint">File akan digabung sesuai urutan yang dipilih. Anda bisa re-order dengan memilih ulang jika perlu.</p>
+            </div>
+            <button class="process-btn">Gabung PDF</button>
+            <div class="progress"></div>
+            <div class="result"></div>
+        </section>
+
+        <!-- Kompres PDF -->
+        <section id="compress-pdf" class="tool-section">
+            <h2>Kompres PDF</h2>
+            <div class="drop-zone" data-accept="application/pdf" data-multiple="false">
+                <p>Seret & lepas PDF di sini atau klik untuk pilih</p>
+                <input type="file" accept="application/pdf" hidden>
+            </div>
+            <div class="file-info"></div>
+            <div class="options">
+                <label>Target ukuran maksimal (MB): <input type="number" class="max-size" value="1" min="0.1" step="0.1"></label>
+                <label>Skala (resolusi): <input type="number" class="scale" value="1.2" min="0.5" max="2.5" step="0.1"></label>
+                <label>Kualitas awal JPG: <input type="range" class="quality" min="0.3" max="0.95" step="0.05" value="0.7"> <span class="quality-val">0.7</span></label>
+                <p class="hint">Akan mencoba menurunkan kualitas otomatis sampai mendekati target ukuran (atau kualitas minimal 0.3). Teks akan menjadi gambar (raster).</p>
+            </div>
+            <button class="process-btn">Kompres PDF</button>
+            <div class="progress"></div>
+            <div class="result"></div>
+        </section>
+
+        <footer>
+            <p>Semua proses berjalan 100% di browser Anda. File tidak pernah dikirim ke server. Privasi terjaga.</p>
+            <p>Dibangun dengan pdf-lib, PDF.js, browser-image-compression & JSZip.</p>
+        </footer>
+    </div>
+
+    <!-- Libraries -->
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.2/dist/browser-image-compression.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
